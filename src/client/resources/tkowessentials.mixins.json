@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "de.walli.essentials.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["DropMixin", "HandMixin", "ItemEntityMixin", "TotemMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
