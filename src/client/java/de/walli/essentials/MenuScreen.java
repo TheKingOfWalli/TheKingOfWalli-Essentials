@@ -1,19 +1,13 @@
 package de.walli.essentials;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-public class MenuScreen extends Screen {
-    static final int[] COLORS = {0xFFFFC83D, 0xFF4DD0E1, 0xFF81C784, 0xFFE57373};
+public class MenuScreen extends UiScreen {
     private static final String[] COLOR_NAMES = {"Gold", "Türkis", "Grün", "Rot"};
     private static final String[] NAMES = {"Drop-Schutz", "Items in der Hand", "Gedroppte Items", "Totem-Animation"};
-    private static final String[] INFO = {"Items sichern", "Größe und Position", "Größe am Boden", "Größe auf dem Bildschirm"};
     private static final Item[] ICONS = {Items.SHIELD, Items.DIAMOND_SWORD, Items.CHEST, Items.TOTEM_OF_UNDYING};
 
     public MenuScreen() {
@@ -21,112 +15,47 @@ public class MenuScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected void draw() {
         Config c = Config.INSTANCE;
-        int w = (width - 64) / 3;
-        int y = height - 40;
+        center("HugoSMP Essentials", w / 2, 18, accent());
+        center("Linksklick: an/aus   Rechtsklick: Einstellungen", w / 2, 31, GREY);
 
-        addRenderableWidget(Button.builder(Component.literal("Mod: " + (c.enabled ? "AN" : "AUS")), b -> {
-            c.enabled = !c.enabled;
-            rebuildWidgets();
-        }).bounds(24, y, w, 20).build());
-
-        addRenderableWidget(Button.builder(Component.literal("Farbe: " + COLOR_NAMES[accent()]), b -> {
-            c.accent = (accent() + 1) % COLORS.length;
-            rebuildWidgets();
-        }).bounds(32 + w, y, w, 20).build());
-
-        addRenderableWidget(Button.builder(Component.literal("Fertig"), b -> onClose())
-                .bounds(40 + 2 * w, y, w, 20).build());
-    }
-
-    static int accent() {
-        return Math.floorMod(Config.INSTANCE.accent, COLORS.length);
-    }
-
-    static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int fill, int border) {
-        g.fill(x, y, x + w, y + h, fill);
-        g.fill(x, y, x + w, y + 1, border);
-        g.fill(x, y + h - 1, x + w, y + h, border);
-        g.fill(x, y, x + 1, y + h, border);
-        g.fill(x + w - 1, y, x + w, y + h, border);
-    }
-
-    // Kacheln: 2 Spalten, 2 Reihen, füllen den Platz zwischen Titel und unteren Knöpfen.
-    private int[] tile(int i) {
-        int w = (width - 56) / 2;
-        int h = (height - 104) / 2;
-        return new int[] {24 + (i % 2) * (w + 8), 50 + (i / 2) * (h + 8), w, h};
-    }
-
-    private boolean isOn(int i) {
-        Config c = Config.INSTANCE;
-        return switch (i) {
-            case 0 -> c.dropProtection;
-            case 1 -> c.handModule;
-            case 2 -> c.droppedModule;
-            default -> c.totemModule;
-        };
-    }
-
-    private void flip(int i) {
-        Config c = Config.INSTANCE;
-        switch (i) {
-            case 0 -> c.dropProtection = !c.dropProtection;
-            case 1 -> c.handModule = !c.handModule;
-            case 2 -> c.droppedModule = !c.droppedModule;
-            default -> c.totemModule = !c.totemModule;
-        }
-    }
-
-    @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        for (int i = 0; i < NAMES.length; i++) {
-            int[] t = tile(i);
-            if (event.x() >= t[0] && event.x() < t[0] + t[2] && event.y() >= t[1] && event.y() < t[1] + t[3]) {
-                if (event.button() == 0) {
-                    flip(i);
-                } else if (event.button() == 1) {
-                    minecraft.gui.setScreen(new SettingsScreen(this, i));
-                }
-                return true;
-            }
-        }
-        return super.mouseClicked(event, doubleClick);
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        int color = COLORS[accent()];
-        panel(g, 12, 8, width - 24, height - 16, 0xE0101830, color);
-
-        g.pose().pushMatrix();
-        g.pose().translate(width / 2.0f, 16.0f);
-        g.pose().scale(1.5f, 1.5f);
-        g.centeredText(font, title, 0, 0, color);
-        g.pose().popMatrix();
-        g.centeredText(font, Component.literal("Linksklick: an/aus   Rechtsklick: Einstellungen"),
-                width / 2, 35, 0xFFAAAAAA);
-
-        for (int i = 0; i < NAMES.length; i++) {
-            int[] t = tile(i);
-            boolean hover = mouseX >= t[0] && mouseX < t[0] + t[2] && mouseY >= t[1] && mouseY < t[1] + t[3];
-            panel(g, t[0], t[1], t[2], t[3], hover ? 0xFF2A3A66 : 0xFF1B2644, isOn(i) ? color : 0xFF555566);
-            int cx = t[0] + t[2] / 2;
-            int top = t[1] + Math.max(3, (t[3] - 68) / 2);
-
+        boolean[] on = {c.dropProtection, c.handModule, c.droppedModule, c.totemModule};
+        int tw = (w - 48) / 2;
+        int th = (h - 96) / 2;
+        for (int i = 0; i < 4; i++) {
+            int index = i;
+            int x = 20 + (i % 2) * (tw + 8);
+            int y = 44 + (i / 2) * (th + 8);
+            box(x, y, tw, th, over(x, y, tw, th) ? 0x38FFFFFF : 0x18FFFFFF, on[i] ? accent() : 0x30FFFFFF);
+            int top = y + Math.max(3, (th - 62) / 2);
             g.pose().pushMatrix();
-            g.pose().translate(cx - 16.0f, top);
+            g.pose().translate(x + tw / 2 - 16.0f, top);
             g.pose().scale(2.0f, 2.0f);
-            g.item(new ItemStack(ICONS[i]), 0, 0);
+            item(new ItemStack(ICONS[i]), 0, 0);
             g.pose().popMatrix();
-
-            g.centeredText(font, Component.literal(NAMES[i]), cx, top + 35, 0xFFFFFFFF);
-            g.centeredText(font, Component.literal(INFO[i]), cx, top + 46, 0xFFAAAAAA);
-            g.centeredText(font, Component.literal(isOn(i) ? "AN" : "AUS"), cx, top + 57,
-                    isOn(i) ? color : 0xFF888888);
+            center(NAMES[i], x + tw / 2, top + 37, WHITE);
+            center(on[i] ? "AN" : "AUS", x + tw / 2, top + 50, on[i] ? accent() : GREY);
+            spot(x, y, tw, th, button -> click(index, button));
         }
-        super.extractRenderState(g, mouseX, mouseY, delta);
+
+        int bw = (w - 56) / 3;
+        button(20, h - 36, bw, "Mod: " + (c.enabled ? "AN" : "AUS"), () -> c.enabled = !c.enabled);
+        button(28 + bw, h - 36, bw, "Farbe: " + COLOR_NAMES[Math.floorMod(c.accent, 4)],
+                () -> c.accent = (c.accent + 1) % 4);
+        button(36 + 2 * bw, h - 36, bw, "Fertig", this::onClose);
+    }
+
+    private void click(int i, int button) {
+        Config c = Config.INSTANCE;
+        if (button == 1) {
+            minecraft.gui.setScreen(new SettingsScreen(this, i));
+        } else if (button == 0) {
+            if (i == 0) c.dropProtection = !c.dropProtection;
+            if (i == 1) c.handModule = !c.handModule;
+            if (i == 2) c.droppedModule = !c.droppedModule;
+            if (i == 3) c.totemModule = !c.totemModule;
+        }
     }
 
     @Override

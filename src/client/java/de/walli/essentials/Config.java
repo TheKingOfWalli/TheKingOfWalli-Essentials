@@ -21,6 +21,14 @@ public class Config {
     public boolean warnSound = true;
     public java.util.List<String> protectedItems = new java.util.ArrayList<>();
     public float handSide = 0.0f;
+    public boolean lockInventory = false;
+    public boolean lockArmor = false;
+    public boolean lockOffhand = false;
+    public boolean sneakDrops = false;
+    public float lockSize = 1.0f;
+    public float lockAlpha = 1.0f;
+    public java.util.Map<String, Float> handSizes = new java.util.LinkedHashMap<>();
+    public java.util.Map<String, Float> droppedSizes = new java.util.LinkedHashMap<>();
     public float handTilt = 0.0f;
     public float handScale = 1.0f;
     public float handHeight = 0.0f;
