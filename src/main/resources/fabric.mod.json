@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "tkowessentials",
   "version": "${version}",
-  "name": "TheKingOfWalli Essentials",
+  "name": "HugoSMP Essentials",
   "environment": "client",
   "entrypoints": { "client": ["de.walli.essentials.Essentials"] },
   "mixins": ["tkowessentials.mixins.json"],

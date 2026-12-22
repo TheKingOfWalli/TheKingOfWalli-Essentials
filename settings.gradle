@@ -11,4 +11,4 @@ pluginManagement {
 
 // Should match your modid
 rootProject.name = 'modid'
-rootProject.name = 'TheKingOfWalli-Essentials'
+rootProject.name = 'HugoSMP-Essentials'

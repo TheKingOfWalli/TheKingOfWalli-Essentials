@@ -2,6 +2,7 @@ package de.walli.essentials.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import de.walli.essentials.Config;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,8 +16,9 @@ public class HandMixin {
     private void tkow$push(CallbackInfo ci, @Local(argsOnly = true) PoseStack pose) {
         pose.pushPose();
         Config c = Config.INSTANCE;
-        if (c.enabled) {
-            pose.translate(0.0f, c.handHeight, 0.0f);
+        if (c.enabled && c.handModule) {
+            pose.translate(c.handSide, c.handHeight, 0.0f);
+            pose.mulPose(Axis.ZP.rotationDegrees(c.handTilt));
             pose.scale(c.handScale, c.handScale, c.handScale);
         }
     }

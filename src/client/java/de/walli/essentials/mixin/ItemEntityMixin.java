@@ -15,7 +15,7 @@ public class ItemEntityMixin {
     private void tkow$push(CallbackInfo ci, @Local(argsOnly = true) PoseStack pose) {
         pose.pushPose();
         Config c = Config.INSTANCE;
-        if (c.enabled) {
+        if (c.enabled && c.droppedModule) {
             pose.scale(c.droppedScale, c.droppedScale, c.droppedScale);
         }
     }

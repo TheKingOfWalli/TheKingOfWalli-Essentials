@@ -13,6 +13,15 @@ public class Config {
     public boolean enabled = true;
     public boolean dropProtection = true;
     public int accent = 0;
+    public boolean handModule = true;
+    public boolean droppedModule = true;
+    public boolean totemModule = true;
+    public boolean protectTools = true;
+    public boolean lockHotbar = false;
+    public boolean warnSound = true;
+    public java.util.List<String> protectedItems = new java.util.ArrayList<>();
+    public float handSide = 0.0f;
+    public float handTilt = 0.0f;
     public float handScale = 1.0f;
     public float handHeight = 0.0f;
     public float droppedScale = 1.0f;

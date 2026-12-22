@@ -15,7 +15,7 @@ public class TotemMixin {
     private void tkow$push(CallbackInfo ci, @Local(argsOnly = true) PoseStack pose) {
         pose.pushPose();
         Config c = Config.INSTANCE;
-        if (c.enabled) {
+        if (c.enabled && c.totemModule) {
             pose.scale(c.totemScale, c.totemScale, 1.0f);
         }
     }
