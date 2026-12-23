@@ -63,6 +63,8 @@ public class Config {
     public float wpScale = 1.0f;
     public float wpAlpha = 1.0f;
     public int wpMaxDistance = 0;
+    public boolean saturationModule = false;
+    public float saturation = 1.5f;
     public java.util.List<Waypoint> waypoints = new java.util.ArrayList<>();
 
     private static Config load() {
@@ -138,6 +140,10 @@ public class Config {
                 wpAlpha = d.wpAlpha;
                 wpMaxDistance = d.wpMaxDistance;
             }
+            case 7 -> {
+                saturationModule = d.saturationModule;
+                saturation = d.saturation;
+            }
             default -> {}
         }
     }
@@ -155,7 +161,7 @@ public class Config {
     }
 
     public void resetAll() {
-        for (int module = 0; module < 7; module++) resetModule(module);
+        for (int module = 0; module < 8; module++) resetModule(module);
         resetDesign();
         enabled = true;
     }

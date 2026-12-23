@@ -34,6 +34,7 @@ public class Essentials implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Waypoints.tick(client);
+            Saturation.tick(client);
             while (mark.consumeClick()) {
                 Waypoints.addHere(client);
             }

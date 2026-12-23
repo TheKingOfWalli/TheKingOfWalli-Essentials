@@ -3,14 +3,21 @@ package de.walli.essentials;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class SettingsScreen extends UiScreen {
     private static final String[] TITLES = {"Drop-Schutz", "Items in der Hand", "Gedroppte Items",
-            "Totem-Animation", "Item-Physik", "Sell-Macro", "Wegpunkte"};
+            "Totem-Animation", "Item-Physik", "Sell-Macro", "Wegpunkte",
+            "Farbsättigung"};
+    private static final int MID = 164;
+    private final ItemGrid grid = new ItemGrid();
+    private boolean allItems;
     private final Screen parent;
     private final int module;
     private int scroll;
@@ -43,6 +50,8 @@ public class SettingsScreen extends UiScreen {
             totem(c);
         } else if (module == 4) {
             physics(c);
+        } else if (module == 7) {
+            saturation(c);
         } else {
             waypoints(c);
         }
@@ -73,6 +82,25 @@ public class SettingsScreen extends UiScreen {
         slider(left, 170, 308, "Maximale Entfernung (0 = unbegrenzt)", c.wpMaxDistance, 0, 10000,
                 v -> c.wpMaxDistance = Math.round(v / 100.0f) * 100);
         center("Taste B: Wegpunkt setzen   Taste N: Liste", w / 2, 198, muted());
+    }
+
+    private void saturation(Config c) {
+        int x = w / 2 - 100;
+        toggle(x, 40, 200, "Farbsättigung", c.saturationModule, () -> c.saturationModule = !c.saturationModule);
+        slider(x, 64, 200, "Sättigung (1,0 = normal)", c.saturation, 0.0f, 3.0f, v -> {
+            c.saturation = Math.round(v * 10) / 10.0f;
+            c.saturationModule = true;
+        });
+        String[] names = {"Grau", "Normal", "Kräftig", "Knallig"};
+        float[] values = {0.0f, 1.0f, 1.5f, 2.2f};
+        for (int i = 0; i < 4; i++) {
+            float value = values[i];
+            button(x + i * 51, 90, 47, names[i], () -> {
+                c.saturation = value;
+                c.saturationModule = true;
+            });
+        }
+        center("Die Änderung siehst du sofort hinter dem Menü.", w / 2, 114, muted());
     }
 
     private void totem(Config c) {
@@ -114,23 +142,54 @@ public class SettingsScreen extends UiScreen {
         slider(x, 177, 140, "Schloss-Größe", c.lockSize, 0.5f, 2.0f, v -> c.lockSize = v);
         slider(x, 199, 140, "Schloss-Deckkraft", c.lockAlpha, 0.1f, 1.0f, v -> c.lockAlpha = v);
 
-        int mid = 164;
-        text("Klick: schützen / freigeben", mid, 38, muted());
-        inventory(mid, 50, c.protectedItems::contains, this::flip);
-        text("Blockiert: Q, Strg+Q,", mid, 150, muted());
-        text("Q im Inventar, Rauswerfen", mid, 161, muted());
-        button(mid, 176, 161, "Item in der Hand schützen", () -> {
-            ItemStack held = minecraft.player.getMainHandItem();
-            if (!held.isEmpty() && !c.protectedItems.contains(Protect.id(held))) flip(Protect.id(held));
-        });
+        picker("Klick: schützen/frei", c.protectedItems::contains, this::flip);
+        if (!allItems) {
+            text(fit("Blockiert: Q, Strg+Q,", midWidth()), MID, 168, muted());
+            text(fit("Q im Inventar, Rauswerfen", midWidth()), MID, 179, muted());
+            button(MID, 194, midWidth(), "Hand-Item schützen", () -> {
+                ItemStack held = minecraft.player.getMainHandItem();
+                if (!held.isEmpty() && !c.protectedItems.contains(Protect.id(held))) flip(Protect.id(held));
+            });
+        }
 
-        list(c.protectedItems, 334, null);
+        list(c.protectedItems, listX(), null);
+    }
+
+    private int listX() {
+        return w - 16 - Math.max(130, Math.min(220, w / 4));
+    }
+
+    private int midWidth() {
+        return listX() - 8 - MID;
+    }
+
+    /** Mittlere Spalte: eigenes Inventar oder die Liste aller Items. */
+    private void picker(String hint, Predicate<String> marked, Consumer<String> pick) {
+        int width = midWidth();
+        int tab = (width - 4) / 2;
+        button(MID, 36, tab, "Inventar", () -> allItems = false);
+        button(MID + tab + 4, 36, width - tab - 4, "Alle Items", () -> {
+            allItems = true;
+            grid.toTop();
+        });
+        int active = allItems ? MID + tab + 4 : MID;
+        g.fill(active + 2, 50, active + tab - 2, 52, accent());
+        if (allItems) {
+            grid.draw(this, MID, 56, width, h - 14, marked, pick);
+        } else {
+            text(fit(hint, width), MID, 56, muted());
+            inventory(MID + (width - 162) / 2, 68, marked, pick);
+        }
     }
 
     private void sizes(Map<String, Float> map) {
-        text("Item anklicken, um eine eigene Größe zu setzen", 164, 38, muted());
-        inventory(164, 50, map::containsKey, id -> map.putIfAbsent(id, 1.5f));
-        list(new ArrayList<>(map.keySet()), 334, map);
+        picker("Klick: Größe an/aus", map::containsKey, id -> {
+            if (map.remove(id) == null) {
+                map.put(id, 1.5f);
+                scroll = Integer.MAX_VALUE / 2; // neuen Eintrag anzeigen
+            }
+        });
+        list(new ArrayList<>(map.keySet()), listX(), map);
     }
 
     /** Rechte Spalte: geschützte Items oder Items mit eigener Größe. */
@@ -139,7 +198,7 @@ public class SettingsScreen extends UiScreen {
         int row = sizes == null ? 20 : 30;
         int fits = Math.max(1, (h - 92) / row);
         scroll = Math.max(0, Math.min(scroll, ids.size() - fits));
-        text((sizes == null ? "Geschützt: " : "Eigene Größen: ") + ids.size(), x, 38, muted());
+        text(fit((sizes == null ? "Geschützt: " : "Eigene Größen: ") + ids.size(), width), x, 38, muted());
         for (int n = 0; n < fits && scroll + n < ids.size(); n++) {
             String id = ids.get(scroll + n);
             ItemStack stack = Protect.stack(id);
@@ -163,13 +222,23 @@ public class SettingsScreen extends UiScreen {
 
     private void flip(String id) {
         List<String> items = Config.INSTANCE.protectedItems;
-        if (!items.remove(id)) items.add(id);
+        if (!items.remove(id)) {
+            items.add(id);
+            scroll = Integer.MAX_VALUE / 2;
+        }
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        scroll -= (int) Math.signum(vertical);
+        if (module <= 2 && allItems && mx < listX()) grid.scroll(vertical);
+        else scroll -= (int) Math.signum(vertical);
         return true;
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (module <= 2 && allItems && grid.key(event)) return true;
+        return super.keyPressed(event);
     }
 
     @Override

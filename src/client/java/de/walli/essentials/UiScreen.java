@@ -285,6 +285,11 @@ public abstract class UiScreen extends Screen {
         spots.add(new Spot(x, y + 8, bw, 11, null, f -> set.accept(min + f * (max - min))));
     }
 
+    /** Kürzt Text, damit er nicht in die Nachbarspalte läuft. */
+    protected String fit(String s, int width) {
+        return font.plainSubstrByWidth(s, width);
+    }
+
     protected void item(ItemStack stack, int x, int y) {
         g.item(stack, x, y);
     }
