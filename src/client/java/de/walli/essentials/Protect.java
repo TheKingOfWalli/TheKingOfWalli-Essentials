@@ -4,12 +4,15 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
 
 public final class Protect {
     /** Merkt sich pro Renderzustand, welches Item am Boden liegt. */
@@ -34,14 +37,19 @@ public final class Protect {
     public static boolean slotLocked(int slot) {
         Config c = Config.INSTANCE;
         return (c.lockHotbar && slot >= 0 && slot <= 8) || (c.lockInventory && slot >= 9 && slot <= 35)
-                || (c.lockArmor && slot >= 36 && slot <= 39) || (c.lockOffhand && slot == 40);
+                || (c.protectArmor && slot >= 36 && slot <= 39) || (c.lockOffhand && slot == 40);
+    }
+
+    public static boolean isArmor(ItemStack stack) {
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        return equippable != null && equippable.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
     }
 
     public static boolean locked(ItemStack stack, int slot) {
         Config c = Config.INSTANCE;
         if (!active() || stack.isEmpty()) return false;
         return slotLocked(slot) || c.protectedItems.contains(id(stack))
-                || (c.protectTools && stack.isDamageableItem());
+                || (stack.isDamageableItem() && (isArmor(stack) ? c.protectArmor : c.protectTools));
     }
 
     public static boolean blocked(Player player, ItemStack stack, int slot) {

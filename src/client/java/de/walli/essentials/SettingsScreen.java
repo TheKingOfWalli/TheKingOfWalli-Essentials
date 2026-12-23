@@ -6,6 +6,7 @@ import java.util.Map;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public class SettingsScreen extends UiScreen {
     private static final String[] TITLES = {"Drop-Schutz", "Items in der Hand", "Gedroppte Items", "Totem-Animation"};
@@ -21,10 +22,11 @@ public class SettingsScreen extends UiScreen {
 
     @Override
     protected void draw() {
-        button(16, 14, 50, "< Zurück", this::onClose);
-        center(TITLES[module], w / 2, 18, accent());
-        button(w - 96, 14, 80, "Standard", this::reset);
+        button(16, 18, 50, "< Zurück", this::onClose);
+        header(TITLES[module]);
+        confirmButton(w - 96, 18, 80, "Zurücksetzen", "reset", () -> Config.INSTANCE.resetModule(module));
         Config c = Config.INSTANCE;
+        showLocks = module == 0;
         if (module == 0) {
             protection(c);
         } else if (module == 1) {
@@ -37,8 +39,34 @@ public class SettingsScreen extends UiScreen {
             slider(16, 40, 140, "Größe (alle)", c.droppedScale, 0.3f, 4.0f, v -> c.droppedScale = v);
             sizes(c.droppedSizes);
         } else {
-            slider(w / 2 - 100, 60, 200, "Größe", c.totemScale, 0.2f, 1.5f, v -> c.totemScale = v);
+            totem(c);
         }
+    }
+
+    private void totem(Config c) {
+        int x = w / 2 - 100;
+        slider(x, 40, 200, "Größe", c.totemScale, 0.2f, 3.0f, v -> c.totemScale = v);
+        String[] names = {"Klein", "Normal", "Groß", "Riesig"};
+        float[] values = {0.5f, 1.0f, 1.6f, 2.5f};
+        for (int i = 0; i < 4; i++) {
+            float value = values[i];
+            button(x + i * 51, 66, 47, names[i], () -> c.totemScale = value);
+        }
+        button(x, 88, 200, "Im Spiel testen", this::testTotem);
+        center(c.enabled && c.totemModule ? "Vorschau" : "Modul ist AUS, Größe wirkt nicht", w / 2, 110, muted());
+
+        float size = c.totemScale * 3.0f;
+        g.pose().pushMatrix();
+        g.pose().translate(w / 2.0f - 8.0f * size, 190.0f - 8.0f * size);
+        g.pose().scale(size, size);
+        item(new ItemStack(Items.TOTEM_OF_UNDYING), 0, 0);
+        g.pose().popMatrix();
+    }
+
+    private void testTotem() {
+        Config.INSTANCE.save();
+        minecraft.gui.setScreen(null);
+        minecraft.gameRenderer.displayItemActivation(new ItemStack(Items.TOTEM_OF_UNDYING));
     }
 
     private void protection(Config c) {
@@ -46,19 +74,19 @@ public class SettingsScreen extends UiScreen {
         toggle(x, 36, 140, "Drop-Schutz", c.dropProtection, () -> c.dropProtection = !c.dropProtection);
         toggle(x, 53, 140, "Hotbar sperren", c.lockHotbar, () -> c.lockHotbar = !c.lockHotbar);
         toggle(x, 70, 140, "Inventar sperren", c.lockInventory, () -> c.lockInventory = !c.lockInventory);
-        toggle(x, 87, 140, "Rüstung sperren", c.lockArmor, () -> c.lockArmor = !c.lockArmor);
-        toggle(x, 104, 140, "Offhand sperren", c.lockOffhand, () -> c.lockOffhand = !c.lockOffhand);
-        toggle(x, 121, 140, "Werkzeuge schützen", c.protectTools, () -> c.protectTools = !c.protectTools);
+        toggle(x, 87, 140, "Offhand sperren", c.lockOffhand, () -> c.lockOffhand = !c.lockOffhand);
+        toggle(x, 104, 140, "Werkzeuge/Waffen", c.protectTools, () -> c.protectTools = !c.protectTools);
+        toggle(x, 121, 140, "Rüstung/Elytra", c.protectArmor, () -> c.protectArmor = !c.protectArmor);
         toggle(x, 138, 140, "Warnton", c.warnSound, () -> c.warnSound = !c.warnSound);
         toggle(x, 155, 140, "Schleichen droppt", c.sneakDrops, () -> c.sneakDrops = !c.sneakDrops);
         slider(x, 177, 140, "Schloss-Größe", c.lockSize, 0.5f, 2.0f, v -> c.lockSize = v);
         slider(x, 199, 140, "Schloss-Deckkraft", c.lockAlpha, 0.1f, 1.0f, v -> c.lockAlpha = v);
 
         int mid = 164;
-        text("Klick: schützen / freigeben", mid, 38, GREY);
+        text("Klick: schützen / freigeben", mid, 38, muted());
         inventory(mid, 50, c.protectedItems::contains, this::flip);
-        text("Blockiert: Q, Strg+Q,", mid, 150, GREY);
-        text("Q im Inventar, Rauswerfen", mid, 161, GREY);
+        text("Blockiert: Q, Strg+Q,", mid, 150, muted());
+        text("Q im Inventar, Rauswerfen", mid, 161, muted());
         button(mid, 176, 161, "Item in der Hand schützen", () -> {
             ItemStack held = minecraft.player.getMainHandItem();
             if (!held.isEmpty() && !c.protectedItems.contains(Protect.id(held))) flip(Protect.id(held));
@@ -68,7 +96,7 @@ public class SettingsScreen extends UiScreen {
     }
 
     private void sizes(Map<String, Float> map) {
-        text("Item anklicken, um eine eigene Größe zu setzen", 164, 38, GREY);
+        text("Item anklicken, um eine eigene Größe zu setzen", 164, 38, muted());
         inventory(164, 50, map::containsKey, id -> map.putIfAbsent(id, 1.5f));
         list(new ArrayList<>(map.keySet()), 334, map);
     }
@@ -79,15 +107,15 @@ public class SettingsScreen extends UiScreen {
         int row = sizes == null ? 20 : 30;
         int fits = Math.max(1, (h - 92) / row);
         scroll = Math.max(0, Math.min(scroll, ids.size() - fits));
-        text((sizes == null ? "Geschützt: " : "Eigene Größen: ") + ids.size(), x, 38, GREY);
+        text((sizes == null ? "Geschützt: " : "Eigene Größen: ") + ids.size(), x, 38, muted());
         for (int n = 0; n < fits && scroll + n < ids.size(); n++) {
             String id = ids.get(scroll + n);
             ItemStack stack = Protect.stack(id);
             int y = 50 + n * row;
-            box(x, y, width, row - 2, 0x18FFFFFF, 0x20FFFFFF);
+            box(x, y, width, row - 2, tile(false), soft());
             item(stack, x + 2, y + (row - 18) / 2);
             if (sizes == null) {
-                text(font.plainSubstrByWidth(stack.getHoverName().getString(), width - 36), x + 21, y + 5, WHITE);
+                text(font.plainSubstrByWidth(stack.getHoverName().getString(), width - 36), x + 21, y + 5, ink());
             } else {
                 slider(x + 22, y + 5, width - 40, font.plainSubstrByWidth(stack.getHoverName().getString(), width - 72),
                         sizes.getOrDefault(id, 1.0f), 0.3f, 4.0f, v -> sizes.put(id, v));
@@ -98,31 +126,12 @@ public class SettingsScreen extends UiScreen {
                 else sizes.remove(id);
             });
         }
-        if (ids.size() > fits) text("Mausrad: scrollen", x, h - 28, GREY);
+        if (ids.size() > fits) text("Mausrad: scrollen", x, h - 28, muted());
     }
 
     private void flip(String id) {
         List<String> items = Config.INSTANCE.protectedItems;
         if (!items.remove(id)) items.add(id);
-    }
-
-    private void reset() {
-        Config c = Config.INSTANCE;
-        if (module == 0) {
-            c.lockHotbar = c.lockInventory = c.lockArmor = c.lockOffhand = false;
-            c.dropProtection = c.protectTools = c.warnSound = true;
-            c.sneakDrops = false;
-            c.lockSize = c.lockAlpha = 1.0f;
-        } else if (module == 1) {
-            c.handScale = 1.0f;
-            c.handHeight = c.handSide = c.handTilt = 0.0f;
-            c.handSizes.clear();
-        } else if (module == 2) {
-            c.droppedScale = 1.0f;
-            c.droppedSizes.clear();
-        } else {
-            c.totemScale = 1.0f;
-        }
     }
 
     @Override

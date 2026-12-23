@@ -12,7 +12,14 @@ public class Config {
 
     public boolean enabled = true;
     public boolean dropProtection = true;
-    public int accent = 0;
+    public int accentChoice = 0;
+    public int theme = 0;
+    public boolean effects = true;
+    public float effectAmount = 1.0f;
+    public float effectSpeed = 1.0f;
+    public float opacity = 1.0f;
+    public boolean xmasLights = true;
+    public boolean xmasDeco = true;
     public boolean handModule = true;
     public boolean droppedModule = true;
     public boolean totemModule = true;
@@ -22,7 +29,7 @@ public class Config {
     public java.util.List<String> protectedItems = new java.util.ArrayList<>();
     public float handSide = 0.0f;
     public boolean lockInventory = false;
-    public boolean lockArmor = false;
+    public boolean protectArmor = true;
     public boolean lockOffhand = false;
     public boolean sneakDrops = false;
     public float lockSize = 1.0f;
@@ -45,6 +52,60 @@ public class Config {
             System.err.println("[TKOW] Config konnte nicht geladen werden: " + e);
         }
         return new Config();
+    }
+
+    public void resetModule(int module) {
+        Config d = new Config();
+        switch (module) {
+            case 0 -> {
+                dropProtection = d.dropProtection;
+                protectTools = d.protectTools;
+                protectArmor = d.protectArmor;
+                lockHotbar = d.lockHotbar;
+                lockInventory = d.lockInventory;
+                lockOffhand = d.lockOffhand;
+                warnSound = d.warnSound;
+                sneakDrops = d.sneakDrops;
+                lockSize = d.lockSize;
+                lockAlpha = d.lockAlpha;
+                protectedItems.clear();
+            }
+            case 1 -> {
+                handModule = d.handModule;
+                handScale = d.handScale;
+                handHeight = d.handHeight;
+                handSide = d.handSide;
+                handTilt = d.handTilt;
+                handSizes.clear();
+            }
+            case 2 -> {
+                droppedModule = d.droppedModule;
+                droppedScale = d.droppedScale;
+                droppedSizes.clear();
+            }
+            default -> {
+                totemModule = d.totemModule;
+                totemScale = d.totemScale;
+            }
+        }
+    }
+
+    public void resetDesign() {
+        Config d = new Config();
+        accentChoice = d.accentChoice;
+        theme = d.theme;
+        effects = d.effects;
+        effectAmount = d.effectAmount;
+        effectSpeed = d.effectSpeed;
+        opacity = d.opacity;
+        xmasLights = d.xmasLights;
+        xmasDeco = d.xmasDeco;
+    }
+
+    public void resetAll() {
+        for (int module = 0; module < 4; module++) resetModule(module);
+        resetDesign();
+        enabled = true;
     }
 
     public void save() {
