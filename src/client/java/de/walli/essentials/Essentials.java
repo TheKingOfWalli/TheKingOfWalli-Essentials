@@ -14,7 +14,15 @@ public class Essentials implements ClientModInitializer {
                 "key.tkowessentials.menu", InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.MISC));
 
+        KeyMapping sell = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.tkowessentials.sell", InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_K, KeyMapping.Category.MISC));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (sell.consumeClick()) {
+                SellMacro.toggle();
+            }
+            SellMacro.tick(client);
             while (open.consumeClick()) {
                 client.gui.setScreen(new MenuScreen());
             }

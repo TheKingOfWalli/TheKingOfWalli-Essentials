@@ -41,9 +41,10 @@ public class MenuScreen extends UiScreen {
 
         int y = h - 36;
         button(20, y, 74, "Mod: " + (c.enabled ? "AN" : "AUS"), () -> c.enabled = !c.enabled);
-        button(100, y, 86, "Design", () -> minecraft.gui.setScreen(new DesignScreen(this)));
-        confirmButton(192, y, 132, "Alles zurücksetzen", "all", c::resetAll);
-        button(330, y, w - 350, "Fertig", this::onClose);
+        button(100, y, 68, "Design", () -> minecraft.gui.setScreen(new DesignScreen(this)));
+        button(174, y, 90, "Sell-Macro", () -> minecraft.gui.setScreen(new SellScreen(this)));
+        confirmButton(270, y, 116, "Alles zurücksetzen", "all", c::resetAll);
+        button(392, y, w - 412, "Fertig", this::onClose);
     }
 
     private void click(int i, int button) {

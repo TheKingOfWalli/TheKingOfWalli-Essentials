@@ -37,6 +37,7 @@ public class SettingsScreen extends UiScreen {
             sizes(c.handSizes);
         } else if (module == 2) {
             slider(16, 40, 140, "Größe (alle)", c.droppedScale, 0.3f, 4.0f, v -> c.droppedScale = v);
+            toggle(16, 64, 140, "Item-Physik", c.itemPhysics, () -> c.itemPhysics = !c.itemPhysics);
             sizes(c.droppedSizes);
         } else {
             totem(c);

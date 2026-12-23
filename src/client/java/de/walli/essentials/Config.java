@@ -41,6 +41,11 @@ public class Config {
     public float handHeight = 0.0f;
     public float droppedScale = 1.0f;
     public float totemScale = 1.0f;
+    public boolean itemPhysics = true;
+    public java.util.List<String> sellItems = new java.util.ArrayList<>();
+    public String sellCommand = "sell";
+    public int sellDelay = 2;
+    public int sellMinStacks = 1;
 
     private static Config load() {
         try {
@@ -82,6 +87,7 @@ public class Config {
                 droppedModule = d.droppedModule;
                 droppedScale = d.droppedScale;
                 droppedSizes.clear();
+                itemPhysics = d.itemPhysics;
             }
             default -> {
                 totemModule = d.totemModule;
@@ -105,6 +111,10 @@ public class Config {
     public void resetAll() {
         for (int module = 0; module < 4; module++) resetModule(module);
         resetDesign();
+        sellItems.clear();
+        sellDelay = 2;
+        sellMinStacks = 1;
+        sellCommand = "sell";
         enabled = true;
     }
 
