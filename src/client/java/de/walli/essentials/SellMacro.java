@@ -1,7 +1,7 @@
 package de.walli.essentials;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -14,10 +14,15 @@ import net.minecraft.world.item.ItemStack;
 public final class SellMacro {
     private enum State { OFF, WAIT, OPENING, FILLING }
 
-    private static final Set<Integer> tried = new HashSet<>();
+    /** Zuletzt angeklickte Plätze, damit abgelehnte Items nicht dauernd geklickt werden. */
+    private record Attempt(String what, long tick) {}
+
+    private static final Map<Integer, Attempt> tried = new HashMap<>();
+    private static long ticks;
     private static State state = State.OFF;
     private static AbstractContainerMenu menu;
     private static int delay, timeout, countBefore, fails;
+    private static long nextStatus;
     private static boolean sold;
 
     public static boolean running() {
@@ -33,6 +38,8 @@ public final class SellMacro {
         Config c = Config.INSTANCE;
         if (!c.enabled) {
             message("Die Mod ist ausgeschaltet.");
+        } else if (!c.sellModule) {
+            message("Das Sell-Macro-Modul ist ausgeschaltet.");
         } else if (c.sellItems.isEmpty()) {
             message("Erst im Sell-Macro-Menü Items auswählen.");
         } else {
@@ -82,10 +89,11 @@ public final class SellMacro {
     }
 
     public static void tick(Minecraft client) {
+        ticks++;
         if (state == State.OFF) return;
         LocalPlayer player = client.player;
         Config c = Config.INSTANCE;
-        if (player == null || client.gameMode == null || !player.isAlive() || !c.enabled) {
+        if (player == null || client.gameMode == null || !player.isAlive() || !c.enabled || !c.sellModule) {
             stop("Sell-Macro gestoppt");
             return;
         }
@@ -123,7 +131,6 @@ public final class SellMacro {
             }
         }
         if (stacks(player) < Math.max(1, c.sellMinStacks)) return;
-        countBefore = count(player);
         player.connection.sendCommand(c.sellCommand);
         state = State.OPENING;
         timeout = 100;
@@ -134,30 +141,43 @@ public final class SellMacro {
             stop("Sell-Macro: Menü wurde geschlossen, gestoppt");
             return;
         }
-        boolean free = false;
+        int size = 0, used = 0, inside = 0;
         for (Slot slot : menu.slots) {
-            if (slot.container != player.getInventory() && !slot.hasItem()) {
-                free = true;
-                break;
-            }
+            if (slot.container == player.getInventory()) continue;
+            size++;
+            if (slot.hasItem()) used++;
+            if (sellable(slot.getItem(), -1)) inside += slot.getItem().getCount();
         }
-        if (free) {
+        if (used < size) {
             for (int i = 0; i < menu.slots.size(); i++) {
                 Slot slot = menu.slots.get(i);
-                if (slot.container != player.getInventory() || tried.contains(i)
-                        || !sellable(slot.getItem(), slot.getContainerSlot())) continue;
-                tried.add(i);
+                if (slot.container != player.getInventory() || !sellable(slot.getItem(), slot.getContainerSlot())) {
+                    continue;
+                }
+                String what = Protect.id(slot.getItem()) + "*" + slot.getItem().getCount();
+                Attempt last = tried.get(i);
+                if (last != null && last.what().equals(what) && ticks - last.tick() < 40) continue;
+                tried.put(i, new Attempt(what, ticks));
                 client.gameMode.handleContainerInput(menu.containerId, i, 0, ContainerInput.QUICK_MOVE, player);
                 delay = Math.max(1, c.sellDelay);
                 return;
             }
+            if (c.sellOnlyFull) {
+                // Menü offen lassen und auf neue Items warten.
+                if (ticks >= nextStatus) {
+                    message("Sell-Macro: " + used + "/" + size + " Plätze voll (Esc bricht ab)");
+                    nextStatus = ticks + 40;
+                }
+                return;
+            }
         }
-        // Menü voll oder nichts mehr da: schließen = verkaufen.
-        if (tried.isEmpty()) {
+        // Menü voll (oder "Erst wenn voll" ist aus): schließen = verkaufen.
+        if (inside == 0) {
             player.closeContainer();
-            stop("Sell-Macro: kein freier Platz im Sell-Menü, gestoppt");
+            stop("Sell-Macro: nichts ins Sell-Menü gelegt, gestoppt");
             return;
         }
+        countBefore = count(player) + inside;
         player.closeContainer();
         menu = null;
         sold = true;

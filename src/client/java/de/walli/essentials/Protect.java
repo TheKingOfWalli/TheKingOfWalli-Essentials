@@ -18,6 +18,9 @@ public final class Protect {
     /** Merkt sich pro Renderzustand, welches Item am Boden liegt. */
     public static final Map<Object, String> DROPPED_IDS = new WeakHashMap<>();
 
+    /** Renderzustände von Items, die gerade durch die Luft fliegen. */
+    public static final Map<Object, Boolean> AIRBORNE = new WeakHashMap<>();
+
     public static String id(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }

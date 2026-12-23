@@ -17,5 +17,6 @@ public class ItemExtractMixin {
     private void tkow$remember(CallbackInfo ci, @Local(argsOnly = true) ItemEntity entity,
             @Local(argsOnly = true) ItemEntityRenderState state) {
         Protect.DROPPED_IDS.put(state, Protect.id(entity.getItem()));
+        Protect.AIRBORNE.put(state, !entity.onGround() && !entity.isInWater());
     }
 }

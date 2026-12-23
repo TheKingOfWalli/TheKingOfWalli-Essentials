@@ -1,1 +1,6 @@
-{ "key.tkowessentials.menu": "Open HugoSMP Essentials", "key.tkowessentials.sell": "Start/stop sell macro" }
+{
+ "key.tkowessentials.menu": "Open HugoSMP Essentials",
+ "key.tkowessentials.sell": "Start/stop sell macro",
+ "key.tkowessentials.waypoint": "Set waypoint",
+ "key.tkowessentials.waypoints": "Open waypoint list"
+}

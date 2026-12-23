@@ -46,6 +46,24 @@ public class Config {
     public String sellCommand = "sell";
     public int sellDelay = 2;
     public int sellMinStacks = 1;
+    public boolean sellModule = true;
+    public boolean sellOnlyFull = true;
+    public float physicsTilt = 90.0f;
+    public float physicsHeight = 0.0f;
+    public boolean physicsRandom = true;
+    public boolean physicsSpin = true;
+    public float physicsSpinSpeed = 1.0f;
+    public boolean waypointModule = true;
+    public boolean wpBeam = true;
+    public boolean wpNames = true;
+    public boolean wpArrows = true;
+    public boolean wpCompass = true;
+    public boolean wpDeath = true;
+    public boolean wpNether = false;
+    public float wpScale = 1.0f;
+    public float wpAlpha = 1.0f;
+    public int wpMaxDistance = 0;
+    public java.util.List<Waypoint> waypoints = new java.util.ArrayList<>();
 
     private static Config load() {
         try {
@@ -87,12 +105,40 @@ public class Config {
                 droppedModule = d.droppedModule;
                 droppedScale = d.droppedScale;
                 droppedSizes.clear();
-                itemPhysics = d.itemPhysics;
             }
-            default -> {
+            case 3 -> {
                 totemModule = d.totemModule;
                 totemScale = d.totemScale;
             }
+            case 4 -> {
+                itemPhysics = d.itemPhysics;
+                physicsTilt = d.physicsTilt;
+                physicsHeight = d.physicsHeight;
+                physicsRandom = d.physicsRandom;
+                physicsSpin = d.physicsSpin;
+                physicsSpinSpeed = d.physicsSpinSpeed;
+            }
+            case 5 -> {
+                sellModule = d.sellModule;
+                sellOnlyFull = d.sellOnlyFull;
+                sellDelay = d.sellDelay;
+                sellMinStacks = d.sellMinStacks;
+                sellCommand = d.sellCommand;
+                sellItems.clear();
+            }
+            case 6 -> { // Die gesetzten Wegpunkte bleiben erhalten.
+                waypointModule = d.waypointModule;
+                wpBeam = d.wpBeam;
+                wpNames = d.wpNames;
+                wpArrows = d.wpArrows;
+                wpCompass = d.wpCompass;
+                wpDeath = d.wpDeath;
+                wpNether = d.wpNether;
+                wpScale = d.wpScale;
+                wpAlpha = d.wpAlpha;
+                wpMaxDistance = d.wpMaxDistance;
+            }
+            default -> {}
         }
     }
 
@@ -109,12 +155,8 @@ public class Config {
     }
 
     public void resetAll() {
-        for (int module = 0; module < 4; module++) resetModule(module);
+        for (int module = 0; module < 7; module++) resetModule(module);
         resetDesign();
-        sellItems.clear();
-        sellDelay = 2;
-        sellMinStacks = 1;
-        sellCommand = "sell";
         enabled = true;
     }
 

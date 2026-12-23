@@ -9,7 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class SettingsScreen extends UiScreen {
-    private static final String[] TITLES = {"Drop-Schutz", "Items in der Hand", "Gedroppte Items", "Totem-Animation"};
+    private static final String[] TITLES = {"Drop-Schutz", "Items in der Hand", "Gedroppte Items",
+            "Totem-Animation", "Item-Physik", "Sell-Macro", "Wegpunkte"};
     private final Screen parent;
     private final int module;
     private int scroll;
@@ -37,11 +38,41 @@ public class SettingsScreen extends UiScreen {
             sizes(c.handSizes);
         } else if (module == 2) {
             slider(16, 40, 140, "Größe (alle)", c.droppedScale, 0.3f, 4.0f, v -> c.droppedScale = v);
-            toggle(16, 64, 140, "Item-Physik", c.itemPhysics, () -> c.itemPhysics = !c.itemPhysics);
             sizes(c.droppedSizes);
-        } else {
+        } else if (module == 3) {
             totem(c);
+        } else if (module == 4) {
+            physics(c);
+        } else {
+            waypoints(c);
         }
+    }
+
+    private void physics(Config c) {
+        int x = w / 2 - 100;
+        toggle(x, 40, 200, "Item-Physik", c.itemPhysics, () -> c.itemPhysics = !c.itemPhysics);
+        toggle(x, 58, 200, "Zufällige Richtung", c.physicsRandom, () -> c.physicsRandom = !c.physicsRandom);
+        toggle(x, 76, 200, "Im Flug drehen", c.physicsSpin, () -> c.physicsSpin = !c.physicsSpin);
+        slider(x, 100, 200, "Dreh-Tempo", c.physicsSpinSpeed, 0.2f, 4.0f, v -> c.physicsSpinSpeed = v);
+        slider(x, 124, 200, "Liege-Winkel (90 = flach)", c.physicsTilt, 0.0f, 90.0f, v -> c.physicsTilt = v);
+        slider(x, 148, 200, "Höhe über dem Boden", c.physicsHeight, 0.0f, 0.5f, v -> c.physicsHeight = v);
+        center("Winkel gilt für flache Items, Blöcke bleiben aufrecht.", w / 2, 174, muted());
+    }
+
+    private void waypoints(Config c) {
+        int left = w / 2 - 154, right = w / 2 + 4;
+        toggle(left, 40, 150, "Wegpunkte", c.waypointModule, () -> c.waypointModule = !c.waypointModule);
+        toggle(left, 58, 150, "Lichtstrahl", c.wpBeam, () -> c.wpBeam = !c.wpBeam);
+        toggle(left, 76, 150, "Namen anzeigen", c.wpNames, () -> c.wpNames = !c.wpNames);
+        toggle(left, 94, 150, "Pfeile am Rand", c.wpArrows, () -> c.wpArrows = !c.wpArrows);
+        toggle(right, 40, 150, "Kompass-Leiste", c.wpCompass, () -> c.wpCompass = !c.wpCompass);
+        toggle(right, 58, 150, "Todespunkt setzen", c.wpDeath, () -> c.wpDeath = !c.wpDeath);
+        toggle(right, 76, 150, "Nether umrechnen", c.wpNether, () -> c.wpNether = !c.wpNether);
+        slider(left, 122, 308, "Größe", c.wpScale, 0.5f, 2.0f, v -> c.wpScale = v);
+        slider(left, 146, 308, "Deckkraft", c.wpAlpha, 0.2f, 1.0f, v -> c.wpAlpha = v);
+        slider(left, 170, 308, "Maximale Entfernung (0 = unbegrenzt)", c.wpMaxDistance, 0, 10000,
+                v -> c.wpMaxDistance = Math.round(v / 100.0f) * 100);
+        center("Taste B: Wegpunkt setzen   Taste N: Liste", w / 2, 198, muted());
     }
 
     private void totem(Config c) {

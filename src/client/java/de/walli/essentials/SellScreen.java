@@ -50,13 +50,15 @@ public class SellScreen extends UiScreen {
             onlySelected = !onlySelected;
             scroll = 0;
         });
-        text("Ausgewählt: " + c.sellItems.size(), 16, 134, ink());
-        text("Klick: an-/abwählen", 16, 148, muted());
-        text("Tippen: suchen", 16, 159, muted());
-        text("Mausrad: scrollen", 16, 170, muted());
-        text("Geschützte Items", 16, 186, muted());
-        text("werden nie verkauft.", 16, 197, muted());
-        text("Start/Stopp: Taste K", 16, 213, muted());
+        toggle(16, 127, 140, "Erst wenn voll", c.sellOnlyFull, () -> c.sellOnlyFull = !c.sellOnlyFull);
+        text("Ausgewählt: " + c.sellItems.size(), 16, 148, ink());
+        text("Klick: an-/abwählen", 16, 161, muted());
+        text("Tippen: suchen", 16, 172, muted());
+        text("Mausrad: scrollen", 16, 183, muted());
+        text("Geschützte Items", 16, 197, muted());
+        text("werden nie verkauft.", 16, 208, muted());
+        text("Start/Stopp: Taste K", 16, 222, muted());
+        text("Menü offen: Esc", 16, 233, muted());
 
         int left = 164;
         box(left, 38, w - left - 16, 16, tile(false), soft());

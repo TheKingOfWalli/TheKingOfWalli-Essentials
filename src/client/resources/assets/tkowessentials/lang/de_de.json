@@ -1,1 +1,6 @@
-{ "key.tkowessentials.menu": "HugoSMP Essentials öffnen", "key.tkowessentials.sell": "Sell-Macro starten/stoppen" }
+{
+ "key.tkowessentials.menu": "HugoSMP Essentials öffnen",
+ "key.tkowessentials.sell": "Sell-Macro starten/stoppen",
+ "key.tkowessentials.waypoint": "Wegpunkt setzen",
+ "key.tkowessentials.waypoints": "Wegpunkt-Liste öffnen"
+}
