@@ -2,5 +2,15 @@
  "key.tkowessentials.menu": "HugoSMP Essentials öffnen",
  "key.tkowessentials.sell": "Sell-Macro starten/stoppen",
  "key.tkowessentials.waypoint": "Wegpunkt setzen",
- "key.tkowessentials.waypoints": "Wegpunkt-Liste öffnen"
+ "key.tkowessentials.waypoints": "Wegpunkt-Liste öffnen",
+ "key.tkowessentials.toggle.mod": "HugoSMP: Mod an/aus",
+ "key.tkowessentials.toggle.drop": "HugoSMP: Drop-Schutz an/aus",
+ "key.tkowessentials.toggle.hand": "HugoSMP: Items in der Hand an/aus",
+ "key.tkowessentials.toggle.dropped": "HugoSMP: Gedroppte Items an/aus",
+ "key.tkowessentials.toggle.totem": "HugoSMP: Totem-Animation an/aus",
+ "key.tkowessentials.toggle.physics": "HugoSMP: Item-Physik an/aus",
+ "key.tkowessentials.toggle.waypoints": "HugoSMP: Wegpunkte an/aus",
+ "key.tkowessentials.toggle.saturation": "HugoSMP: Farbsättigung an/aus",
+ "key.tkowessentials.invsee": "HugoSMP: InvSee beim angesehenen Spieler",
+ "key.tkowessentials.toggle.invsee": "HugoSMP: InvSee an/aus"
 }

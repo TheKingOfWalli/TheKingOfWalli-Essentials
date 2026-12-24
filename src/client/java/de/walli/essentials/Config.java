@@ -65,6 +65,8 @@ public class Config {
     public int wpMaxDistance = 0;
     public boolean saturationModule = false;
     public float saturation = 1.5f;
+    public boolean invseeModule = false;
+    public int invseeRange = 15;
     public java.util.List<Waypoint> waypoints = new java.util.ArrayList<>();
 
     private static Config load() {
@@ -144,6 +146,10 @@ public class Config {
                 saturationModule = d.saturationModule;
                 saturation = d.saturation;
             }
+            case 8 -> {
+                invseeModule = d.invseeModule;
+                invseeRange = d.invseeRange;
+            }
             default -> {}
         }
     }
@@ -161,7 +167,7 @@ public class Config {
     }
 
     public void resetAll() {
-        for (int module = 0; module < 8; module++) resetModule(module);
+        for (int module = 0; module < 9; module++) resetModule(module);
         resetDesign();
         enabled = true;
     }

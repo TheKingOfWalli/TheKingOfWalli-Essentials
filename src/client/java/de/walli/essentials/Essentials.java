@@ -29,12 +29,17 @@ public class Essentials implements ClientModInitializer {
                 "key.tkowessentials.waypoints", InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_N, KeyMapping.Category.MISC));
 
+        Hotkeys.register();
+        InvSee.register();
+
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath("tkowessentials", "waypoints"), WaypointHud::render);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Waypoints.tick(client);
             Saturation.tick(client);
+            Hotkeys.tick(client);
+            InvSee.tick(client);
             while (mark.consumeClick()) {
                 Waypoints.addHere(client);
             }
