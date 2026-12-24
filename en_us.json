@@ -1,0 +1,16 @@
+{
+ "key.tkowessentials.menu": "Open HugoSMP Essentials",
+ "key.tkowessentials.sell": "Start/stop sell macro",
+ "key.tkowessentials.waypoint": "Set waypoint",
+ "key.tkowessentials.waypoints": "Open waypoint list",
+ "key.tkowessentials.toggle.mod": "HugoSMP: Mod on/off",
+ "key.tkowessentials.toggle.drop": "HugoSMP: Drop protection on/off",
+ "key.tkowessentials.toggle.hand": "HugoSMP: Held items on/off",
+ "key.tkowessentials.toggle.dropped": "HugoSMP: Dropped items on/off",
+ "key.tkowessentials.toggle.totem": "HugoSMP: Totem animation on/off",
+ "key.tkowessentials.toggle.physics": "HugoSMP: Item physics on/off",
+ "key.tkowessentials.toggle.waypoints": "HugoSMP: Waypoints on/off",
+ "key.tkowessentials.toggle.saturation": "HugoSMP: Saturation on/off",
+ "key.tkowessentials.invsee": "HugoSMP: InvSee on looked-at player",
+ "key.tkowessentials.toggle.invsee": "HugoSMP: InvSee on/off"
+}
