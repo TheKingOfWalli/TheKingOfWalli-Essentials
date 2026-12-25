@@ -1,6 +1,5 @@
 package de.walli.essentials;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -8,20 +7,17 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.lwjgl.glfw.GLFW;
 
 public class SettingsScreen extends UiScreen {
     private static final String[] TITLES = {"Drop-Schutz", "Items in der Hand", "Gedroppte Items",
             "Totem-Animation", "Item-Physik", "Sell-Macro", "Wegpunkte",
-            "Farbsättigung", "InvSee"};
+            "Farbsättigung"};
     private static final int MID = 164;
     private final ItemGrid grid = new ItemGrid();
     private boolean allItems;
-    private boolean listening; // wartet auf die neue InvSee-Taste
     private final Screen parent;
     private final int module;
     private int scroll;
@@ -56,8 +52,6 @@ public class SettingsScreen extends UiScreen {
             physics(c);
         } else if (module == 7) {
             saturation(c);
-        } else if (module == 8) {
-            invsee(c);
         } else {
             waypoints(c);
         }
@@ -88,19 +82,6 @@ public class SettingsScreen extends UiScreen {
         slider(left, 170, 308, "Maximale Entfernung (0 = unbegrenzt)", c.wpMaxDistance, 0, 10000,
                 v -> c.wpMaxDistance = Math.round(v / 100.0f) * 100);
         center("Taste B: Wegpunkt setzen   Taste N: Liste", w / 2, 198, muted());
-    }
-
-    private void invsee(Config c) {
-        int x = w / 2 - 100;
-        toggle(x, 40, 200, "InvSee", c.invseeModule, () -> c.invseeModule = !c.invseeModule);
-        slider(x, 64, 200, "Reichweite in Blöcken", c.invseeRange, 1, InvSee.MAX_RANGE,
-                v -> c.invseeRange = Math.round(v));
-        button(x, 88, 200, listening ? "Jetzt Taste drücken ..." : "Taste: " + InvSee.keyName(),
-                () -> listening = true);
-        center("Spieler ansehen und die Taste drücken.", w / 2, 112, ink());
-        center("Entf: keine Taste   Esc: abbrechen", w / 2, 123, muted());
-        center("Achtung: Laut HugoSMP-Regelwerk sind nur", w / 2, 146, accent());
-        center("Sell- und Spawner-Makros erlaubt.", w / 2, 157, accent());
     }
 
     private void saturation(Config c) {
@@ -256,27 +237,8 @@ public class SettingsScreen extends UiScreen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (listening) {
-            listening = false;
-            int key = event.key();
-            if (key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_BACKSPACE) InvSee.bind(InputConstants.UNKNOWN);
-            else if (key != GLFW.GLFW_KEY_ESCAPE) InvSee.bind(InputConstants.getKey(event));
-            return true;
-        }
         if (module <= 2 && allItems && grid.key(event)) return true;
         return super.keyPressed(event);
-    }
-
-    @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (listening) {
-            listening = false;
-            if (event.button() >= 2) { // mittlere Taste und Seitentasten
-                InvSee.bind(InputConstants.Type.MOUSE.getOrCreate(event.button()));
-                return true;
-            }
-        }
-        return super.mouseClicked(event, doubleClick);
     }
 
     @Override

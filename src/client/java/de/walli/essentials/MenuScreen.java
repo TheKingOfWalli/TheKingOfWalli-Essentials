@@ -8,10 +8,9 @@ import net.minecraft.world.item.Items;
 public class MenuScreen extends UiScreen {
     private static final String[] NAMES = {"Drop-Schutz", "Items in der Hand", "Gedroppte Items",
             "Totem-Animation", "Item-Physik", "Sell-Macro", "Wegpunkte",
-            "Farbsättigung", "InvSee"};
+            "Farbsättigung"};
     private static final Item[] ICONS = {Items.SHIELD, Items.DIAMOND_SWORD, Items.CHEST, Items.TOTEM_OF_UNDYING,
-            Items.FEATHER, Items.EMERALD, Items.COMPASS, Items.PAINTING,
-            Items.ENDER_EYE};
+            Items.FEATHER, Items.EMERALD, Items.COMPASS, Items.PAINTING};
     private static int scroll; // bleibt beim Zurückkehren erhalten
 
     public MenuScreen() {
@@ -25,8 +24,7 @@ public class MenuScreen extends UiScreen {
         center("Linksklick: an/aus   Rechtsklick: Einstellungen   Mausrad: scrollen", w / 2, 32, muted());
 
         boolean[] on = {c.dropProtection, c.handModule, c.droppedModule, c.totemModule, c.itemPhysics,
-                c.sellModule, c.waypointModule, c.saturationModule,
-                c.invseeModule};
+                c.sellModule, c.waypointModule, c.saturationModule};
         int area = h - 86;
         int rows = Math.max(2, area / 84);
         int total = (NAMES.length + 1) / 2;
@@ -78,7 +76,6 @@ public class MenuScreen extends UiScreen {
             if (i == 5) c.sellModule = !c.sellModule;
             if (i == 6) c.waypointModule = !c.waypointModule;
             if (i == 7) c.saturationModule = !c.saturationModule;
-            if (i == 8) c.invseeModule = !c.invseeModule;
         }
     }
 

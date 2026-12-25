@@ -10,10 +10,9 @@ import org.lwjgl.glfw.GLFW;
 /** An/Aus-Hotkeys für die Module. Ab Werk ohne Taste, belegbar unter Optionen -> Steuerung. */
 public final class Hotkeys {
     private static final String[] IDS = {"mod", "drop", "hand", "dropped", "totem", "physics", "waypoints",
-            "saturation", "invsee"};
+            "saturation"};
     private static final String[] NAMES = {"Mod", "Drop-Schutz", "Items in der Hand", "Gedroppte Items",
-            "Totem-Animation", "Item-Physik", "Wegpunkte", "Farbsättigung",
-            "InvSee"};
+            "Totem-Animation", "Item-Physik", "Wegpunkte", "Farbsättigung"};
     private static final KeyMapping[] KEYS = new KeyMapping[IDS.length];
 
     public static void register() {
@@ -46,8 +45,7 @@ public final class Hotkeys {
             case 4 -> c.totemModule = !c.totemModule;
             case 5 -> c.itemPhysics = !c.itemPhysics;
             case 6 -> c.waypointModule = !c.waypointModule;
-            case 7 -> c.saturationModule = !c.saturationModule;
-            default -> c.invseeModule = !c.invseeModule;
+            default -> c.saturationModule = !c.saturationModule;
         };
     }
 }

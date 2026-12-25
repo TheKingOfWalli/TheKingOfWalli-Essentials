@@ -10,7 +10,5 @@
  "key.tkowessentials.toggle.totem": "HugoSMP: Totem animation on/off",
  "key.tkowessentials.toggle.physics": "HugoSMP: Item physics on/off",
  "key.tkowessentials.toggle.waypoints": "HugoSMP: Waypoints on/off",
- "key.tkowessentials.toggle.saturation": "HugoSMP: Saturation on/off",
- "key.tkowessentials.invsee": "HugoSMP: InvSee on looked-at player",
- "key.tkowessentials.toggle.invsee": "HugoSMP: InvSee on/off"
+ "key.tkowessentials.toggle.saturation": "HugoSMP: Saturation on/off"
 }
